@@ -70,10 +70,12 @@ export async function PATCH(
   const vals: unknown[] = [];
   let idx = 1;
 
+  const dateFields = ["purchase_date"];
   for (const key of allowed) {
     if (key in body) {
       sets.push(`${key} = $${idx++}`);
-      vals.push(body[key]);
+      const val = body[key];
+      vals.push(dateFields.includes(key) && val === "" ? null : val);
     }
   }
   if (!sets.length) return NextResponse.json({ error: "Nothing to update" }, { status: 400 });
