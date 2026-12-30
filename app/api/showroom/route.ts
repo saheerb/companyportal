@@ -32,7 +32,7 @@ async function runShowroom(showroomId: number, photoFilePath: string, sceneId: s
 
     const genAI = new GoogleGenerativeAI(process.env.GOOGLE_AI_API_KEY!);
     const model = genAI.getGenerativeModel({
-      model: "gemini-2.5-flash-image",
+      model: "gemini-3.1-flash-lite-image",
       // @ts-expect-error responseModalities is supported but not yet in SDK types
       generationConfig: { responseModalities: ["IMAGE"] },
     });
@@ -55,7 +55,7 @@ async function runShowroom(showroomId: number, photoFilePath: string, sceneId: s
 
     const result = await model.generateContent(parts);
     const usage = result.response.usageMetadata;
-    logAiUsage("showroom", "gemini-2.5-flash-image", usage?.promptTokenCount ?? 0, usage?.candidatesTokenCount ?? 0).catch(() => {});
+    logAiUsage("showroom", "gemini-3.1-flash-lite-image", usage?.promptTokenCount ?? 0, usage?.candidatesTokenCount ?? 0).catch(() => {});
 
     // Find image part in response
     const responseParts = result.response.candidates?.[0]?.content?.parts ?? [];
