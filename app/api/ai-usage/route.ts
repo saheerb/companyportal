@@ -7,7 +7,7 @@ export async function GET() {
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const [totalRes, byOpRes, recentRes] = await Promise.all([
+  const [totalRes, byOpRes, recentRes, byMonthRes] = await Promise.all([
     pool.query(`SELECT COALESCE(SUM(cost_usd), 0) AS total_cost_usd FROM ai_usage_log`),
     pool.query(`
       SELECT
@@ -26,11 +26,21 @@ export async function GET() {
       ORDER BY created_at DESC
       LIMIT 20
     `),
+    pool.query(`
+      SELECT
+        TO_CHAR(created_at AT TIME ZONE 'UTC', 'YYYY-MM') AS month,
+        COUNT(*)::int AS count,
+        COALESCE(SUM(cost_usd), 0) AS cost_usd
+      FROM ai_usage_log
+      GROUP BY month
+      ORDER BY month DESC
+    `),
   ]);
 
   return NextResponse.json({
     total_cost_usd: parseFloat(totalRes.rows[0].total_cost_usd),
     by_operation: byOpRes.rows.map(r => ({ ...r, cost_usd: parseFloat(r.cost_usd) })),
     recent: recentRes.rows.map(r => ({ ...r, cost_usd: parseFloat(r.cost_usd) })),
+    by_month: byMonthRes.rows.map(r => ({ ...r, cost_usd: parseFloat(r.cost_usd) })),
   });
 }

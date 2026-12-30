@@ -306,6 +306,7 @@ type AiUsageData = {
   total_cost_usd: number;
   by_operation: { operation: string; count: number; input_tokens: number; output_tokens: number; cost_usd: number }[];
   recent: { id: number; created_at: string; operation: string; model: string; input_tokens: number; output_tokens: number; cost_usd: number }[];
+  by_month: { month: string; count: number; cost_usd: number }[];
 };
 
 function AiUsageSection() {
@@ -382,6 +383,33 @@ function AiUsageSection() {
               </tfoot>
             </table>
           </div>
+
+          {/* By month */}
+          {data.by_month.length > 0 && (
+            <div>
+              <p className="text-xs font-bold text-gray-400 uppercase tracking-wide mb-2">Monthly Cost</p>
+              <div className="bg-white border rounded-lg overflow-hidden">
+                <table className="min-w-full text-sm">
+                  <thead className="bg-gray-50 border-b text-xs text-gray-500">
+                    <tr>
+                      <th className="px-4 py-3 text-left">Month</th>
+                      <th className="px-4 py-3 text-right">Calls</th>
+                      <th className="px-4 py-3 text-right">Cost</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {data.by_month.map(row => (
+                      <tr key={row.month} className="hover:bg-gray-50">
+                        <td className="px-4 py-2.5 font-medium">{new Date(row.month + "-01").toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</td>
+                        <td className="px-4 py-2.5 text-right text-gray-600">{row.count}</td>
+                        <td className="px-4 py-2.5 text-right font-mono text-gray-800">${row.cost_usd.toFixed(2)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
 
           {/* Recent calls */}
           {data.recent.length > 0 && (
